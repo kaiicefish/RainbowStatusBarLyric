@@ -1852,7 +1852,7 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
     SectionLabel("赞助")
     CardBox {
         Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
-            Text("如果星幕帮到了你，欢迎请我喝杯咖啡 ☕", color = TextMain, fontSize = 15.sp,
+            Text("如果你喜欢星幕的话，欢迎请我喝杯咖啡 ☕", color = TextMain, fontSize = 15.sp,
                 fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(8.dp))
             Text(

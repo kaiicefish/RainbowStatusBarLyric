@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Miuix（HyperOS）风格配色：浅灰底 + 白色大圆角卡片 + 蓝色强调 -->
+    <color name="primary">#3482FF</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#E8F0FF</color>
+    <color name="on_primary_container">#0B3D91</color>
+    <color name="secondary">#3482FF</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#1B1B1F</color>
+    <color name="surface_variant">#F2F2F7</color>
+    <color name="on_surface_variant">#6E6E73</color>
+    <color name="background">#F2F2F7</color>
+    <color name="surface_high">#FFFFFF</color>
+    <color name="text_primary">#1B1B1F</color>
+    <color name="text_secondary">#6E6E73</color>
+    <color name="text_hint">#A1A1AA</color>
+    <color name="divider">#E5E5EA</color>
+    <color name="primary_soft">#3482FF</color>
+
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>

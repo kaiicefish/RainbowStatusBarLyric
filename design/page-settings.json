@@ -1,0 +1,17 @@
+{
+  "screens": {
+    "orange-m-icon.html": {
+      "original": {
+        "kind": "app",
+        "size": "512x512"
+      }
+    },
+    "orange-m-icon-app.html": {
+      "original": {
+        "kind": "poster",
+        "size": "512x512"
+      }
+    }
+  },
+  "format": "dsh-design-studio/page-settings@1"
+}

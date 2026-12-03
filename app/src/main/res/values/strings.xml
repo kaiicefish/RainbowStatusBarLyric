@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StarCurtain</string>
+    <string name="tips_header">自绘歌词，替换音乐软件原歌词</string>
+    <string name="menu_main">总开关</string>
+    <string name="menu_appearance">外观</string>
+    <string name="menu_effects">动效</string>
+    <string name="menu_particles">粒子</string>
+    <string name="menu_position">位置</string>
+
+    <!-- 开关 -->
+    <string name="enable_module">启用模块</string>
+    <string name="boot_autostart">开机自启</string>
+    <string name="enable_own_overlay">替换原歌词</string>
+    <string name="enable_touch">粒子触摸互动</string>
+    <string name="particle_sprite_enable">PNG 贴图粒子</string>
+    <string name="particle_spin_enable">粒子随机小幅旋转</string>
+    <string name="particle_3d_enable">粒子 3D 旋转</string>
+    <string name="particle_trail">粒子拖尾</string>
+    <string name="sub_lyric">副歌词（上下句）</string>
+    <string name="sub_lyric_gap">上下句间距：5 dp</string>
+    <string name="sub_lyric_gap_n">上下句间距：%d dp</string>
+    <string name="frame_rate">高刷新率</string>
+    <string name="fps_unlimited">不限制</string>
+    <string name="fps_60">60 fps</string>
+    <string name="fps_90">90 fps</string>
+    <string name="fps_120">120 fps</string>
+    <string name="tilt_lyric">歌词随手机摆动</string>
+    <string name="tilt_amount">摆动幅度：100%</string>
+    <string name="tilt_amount_n">摆动幅度：%d%%</string>
+    <string name="tilt_return">归位速度：450 ms</string>
+    <string name="tilt_return_n">归位速度：%d ms</string>
+    <string name="album_theme">专辑主色主题</string>
+    <string name="niguang">凝光取色</string>
+    <string name="niguang_desc">歌词与粒子统一使用封面颜色</string>
+    <string name="edge_fade">边缘渐隐</string>
+    <string name="line_dissolve">换句溶解</string>
+    <string name="trail_length">拖尾长度：40</string>
+    <string name="trail_length_n">拖尾长度：%d</string>
+    <string name="trail_duration">存在时间：160 ms</string>
+    <string name="trail_duration_n">存在时间：%d ms</string>
+    <string name="trail_opacity">透明度：60%</string>
+    <string name="trail_opacity_n">透明度：%d%%</string>
+    <string name="particle_sprite_path">PNG 路径</string>
+    <string name="sprite_color_custom">自定义粒子颜色</string>
+    <string name="sprite_color_hint">#RRGGBB 或 #AARRGGBB</string>
+    <string name="sprite_size_label">PNG 尺寸</string>
+    <string name="particle_shape">粒子形状</string>
+    <string-array name="particle_shape_entries">
+        <item>圆形</item>
+        <item>五角星</item>
+        <item>三角形</item>
+        <item>樱花</item>
+        <item>细长条</item>
+        <item>十字</item>
+        <item>雪花</item>
+        <item>随机（全部形状）</item>
+    </string-array>
+    <string name="enable_desktop">接管桌面歌词</string>
+    <string name="enable_status">接管状态栏歌词</string>
+
+    <!-- 配色 -->
+    <string name="section_color">配色</string>
+    <string name="colors_label">渐变色值</string>
+    <string name="colors_hint">如 #FF4D6D,#FF8A3D,#FFD84D</string>
+
+    <!-- 动效 -->
+    <string name="section_effect">流光与呼吸</string>
+    <string name="flow_speed">流光速度</string>
+    <string name="breath_range">呼吸幅度</string>
+    <string name="breath_period">呼吸周期</string>
+
+    <!-- 扭曲 -->
+    <string name="section_warp">扭曲效果</string>
+    <string name="warp_effect">效果类型</string>
+    <string name="warp_amp">振幅</string>
+    <string name="warp_freq">频率</string>
+    <string name="warp_speed">流动速度</string>
+
+    <string-array name="warp_entries">
+        <item>关闭</item>
+        <item>热浪</item>
+        <item>水波（未完成）</item>
+        <item>抖动</item>
+    </string-array>
+
+    <!-- 粒子效果 -->
+    <string name="section_dissolve">粒子效果</string>
+    <string name="dissolve_enable">持续向外冒粒子</string>
+    <string name="dissolve_step">粒子密度</string>
+    <string name="dissolve_life">粒子寿命</string>
+    <string name="dissolve_rise">上升速度</string>
+    <string name="dissolve_spread">水平扩散</string>
+    <string name="dissolve_height">粒子消散高度</string>
+    <string name="dissolve_size">粒子大小</string>
+    <string name="burst_enable">随进度炸开粒子</string>
+    <string name="radial_enable">持续向四周冒粒子</string>
+    <string name="radial_life">四周粒子寿命</string>
+    <string name="radial_speed">四周扩散速度</string>
+    <string name="radial_spread">随机散布</string>
+    <string name="radial_size">四周粒子大小</string>
+    <string name="burst_params">烟花炸开参数</string>
+    <string name="burst_algorithm">炸开算法</string>
+    <string name="burst_speed">炸开速度</string>
+    <string name="burst_life">火花寿命</string>
+    <string name="burst_size">火花大小</string>
+    <string name="burst_gravity">下落重力</string>
+    <string name="burst_drag">空气阻力</string>
+    <string name="burst_density">爆炸密度</string>
+    <string name="burst_interval">每字炸粒间隔</string>
+    <string name="burst_advance">整体提前量</string>
+    <string name="max_particles">同屏粒子上限</string>
+    <string name="particle_cores">粒子计算核心数：1</string>
+    <string name="particle_cores_n">粒子计算核心数：%d</string>
+    <string name="wind_title">整屏吹风</string>
+    <string name="wind_enable">整屏吹风</string>
+    <string name="wind_speed">风速：30</string>
+    <string name="wind_speed_n">风速：%d</string>
+    <string name="wind_angle">风向：0°</string>
+    <string name="wind_angle_n">风向：%d°</string>
+    <string name="particle_separate">粒子与歌词分离</string>
+    <string name="particle_px">粒子位置 X%：50</string>
+    <string name="particle_px_n">粒子位置 X%%：%d%%</string>
+    <string name="particle_py">粒子位置 Y%：50</string>
+    <string name="particle_py_n">粒子位置 Y%%：%d%%</string>
+
+    <string name="burst_sync_label">每整句一炸</string>
+
+    <string name="hide_original_label">隐藏原版歌词</string>
+
+
+    <string-array name="burst_algorithm_entries">
+        <item>球形烟花</item>
+        <item>字形外扩</item>
+        <item>心形烟花</item>
+        <item>环形烟花</item>
+        <item>螺旋烟花</item>
+    </string-array>
+
+    <!-- 字体 -->
+    <string name="section_font">字体</string>
+    <string name="font_size">歌词字号</string>
+    <string name="follow_system_font">跟随系统字体大小</string>
+
+    <!-- 悬浮窗位置 -->
+    <string name="section_position">悬浮窗位置</string>
+    <string name="overlay_x">水平位置</string>
+    <string name="overlay_y">垂直位置</string>
+
+    <!-- 操作 -->
+    <string name="save">保存</string>
+    <string name="reset">恢复默认参数</string>
+    <string name="overlay_permission">授权悬浮窗权限</string>
+    <string name="supported_apps_title">支持的音乐软件</string>
+    <string name="supported_apps_list">网易云音乐、QQ 音乐（其余需自测）</string>
+
+    <string-array name="xposed_scope">
+        <item>com.android.systemui</item>
+    </string-array>
+
+    <string name="app_details">Lyrics Finder</string>
+
+    <string name="home">Home</string>
+
+    <string name="api">API</string>
+
+    <string name="about">About</string>
+
+    <string name="warn">Warning</string>
+
+    <string name="service_unavailable">SuperLyric service is unavailable and cannot transmit lyrics data. Install or enable the module, then reboot the device.</string>
+
+    <string name="no_activity">No app is available to open this link</string>
+
+    <string name="app_list_permission_title">App list permission</string>
+
+    <string name="app_list_permission_summary">SuperLyric needs to read the list of installed apps to find supported music players. Grant the permission to continue.</string>
+
+    <string name="app_list_permission_denied_summary">App list permission was denied, so supported music players cannot be listed. Enable it in the system settings.</string>
+
+    <string name="grant">Grant</string>
+
+    <string name="go_to_settings">Settings</string>
+
+    <string name="log_level">Log level</string>
+
+    <string name="log_I">Info</string>
+
+    <string name="log_W">Warn</string>
+
+    <string name="log_E">Error</string>
+
+    <string name="log_D">Debug</string>
+
+    <string name="pull_down_to_refresh">Pull down to refresh</string>
+
+    <string name="release_to_refresh">Release to refresh</string>
+
+    <string name="refreshing">Refreshing…</string>
+
+    <string name="refresh_successfully">Refreshed successfully</string>
+
+    <string name="apps_list">List of supported applications</string>
+
+    <string name="apps_list_empty">The application list is empty.</string>
+
+    <string name="current_version">Version: %1$s, Code: %2$s</string>
+
+    <string name="instructions_for_use">Usage: %s</string>
+
+    <string name="unknown">Not available</string>
+
+    <string name="support_api">Natively integrated with SuperLyric API, play normally</string>
+
+    <string name="switch_mode_hook">Hook</string>
+
+    <string name="badge_api">API</string>
+
+    <string name="developer">Developer</string>
+
+    <string name="contributors">Contributors</string>
+
+    <string name="discussion">Discussion</string>
+
+    <string name="telegram_group">Telegram Group</string>
+
+    <string name="telegram_channel">Telegram Channel</string>
+
+    <string name="others">Others</string>
+
+    <string name="project_url">Project Page</string>
+
+    <string name="clear_dexkit_cache">Clear Cache</string>
+
+    <string name="cleared">Cleared</string>
+
+    <string name="clear_failed">Clear failed</string>
+
+    <string name="hide_icon">Hide icon</string>
+
+    <string name="show_icon">Show icon</string>
+
+    <string name="icon_toggle_failed">Could not change icon</string>
+
+    <string name="api_status_available">Available</string>
+
+    <string name="api_status_available_version">Available (API v%1$d)</string>
+
+    <string name="api_status_unavailable">Unavailable</string>
+
+    <string name="api_debug">API Debug</string>
+
+    <string name="api_debug_and_test">API Debug &amp; Test</string>
+
+    <string name="api_debug_pause_listen">Pause Reception</string>
+
+    <string name="api_debug_pause_listen_summary_paused">Packet reception paused, keeping current view</string>
+
+    <string name="api_debug_pause_listen_summary_running">Listening for real-time lyrics stream</string>
+
+    <string name="api_debug_injected_full_toast">Full mock lyrics injected</string>
+
+    <string name="api_debug_injected_stop_toast">Stop event injected</string>
+
+    <string name="api_debug_pull_success">Successfully pulled latest lyric packet</string>
+
+    <string name="api_debug_pull_no_data">No active lyric data available</string>
+
+    <string name="api_debug_reset_toast">Stats &amp; dashboard reset</string>
+
+    <string name="api_debug_short_inject">Inject full</string>
+
+    <string name="api_debug_short_next_line">Next line</string>
+
+    <string name="api_debug_short_next_word">Next word</string>
+
+    <string name="api_debug_short_stop">Stop</string>
+
+    <string name="api_debug_short_pull">Pull</string>
+
+    <string name="api_debug_short_reset">Reset</string>
+
+    <string name="api_not_playing">Not playing</string>
+
+    <string name="unknown_artist">Unknown Artist</string>
+
+    <string name="unknown_album">Unknown Album</string>
+
+    <string name="unknown_title">Unknown Title</string>
+
+    <string name="api_back_to_current_line">Back to Playing Line</string>
+
+    <string name="api_empty_lyrics_title">No Lyrics Playing</string>
+
+    <string name="api_empty_lyrics_subtitle">Play music in a supported player\nor tap the Debug panel in the top-right to inject mock data</string>
+
+    <string name="api_panel_title">API Real-time Dashboard</string>
+
+    <string name="api_status_paused">Paused</string>
+
+    <string name="api_status_stop">Stopped</string>
+
+    <string name="api_status_streaming">Streaming</string>
+
+    <string name="api_status_standby">Standby</string>
+
+    <string name="api_source_format">Source: %s</string>
+
+    <string name="api_source_none">No active source</string>
+
+    <string name="api_packet_seq_short">Packet #%1$d</string>
+
+    <string name="api_full_count_short">Full %1$d</string>
+
+    <string name="api_state_count_short">State %1$d</string>
+
+    <string name="api_monitor_title">Runtime Monitor &amp; Stats</string>
+
+    <string name="api_system_service_status">System Service Status</string>
+
+    <string name="api_latest_event_type">Latest Event Type</string>
+
+    <string name="api_none">None</string>
+
+    <string name="api_update_timestamp">Update Timestamp</string>
+
+    <string name="api_current_metadata">Current Media Metadata</string>
+
+    <string name="api_current_line_detail">Current Line Detail [%s]</string>
+
+    <string name="api_no_main_lyric">(No Main Lyric)</string>
+
+    <string name="api_waiting_first_line">Waiting for the first line</string>
+
+    <string name="api_tag_trans">Trans</string>
+
+    <string name="api_tag_secondary">Pinyin</string>
+
+    <string name="api_all_lyrics_context">Full Lyrics Context</string>
+
+    <string name="jiaoyan_music">No additional setup required, play normally</string>
+
+    <string name="apple_music">No additional setup required, play normally</string>
+
+    <string name="bodian_music">No additional setup required, play normally</string>
+
+    <string name="kugou_music">No additional setup required, play normally</string>
+
+    <string name="kugou_lite_music">No additional setup required, play normally</string>
+
+    <string name="migu_music">No additional setup required, play normally</string>
+
+    <string name="miui_music">No additional setup required, play normally</string>
+
+    <string name="qq_music">No additional setup required, play normally</string>
+
+    <string name="wangyiyun_music">Keep network connected, play normally</string>
+
+    <string name="spotify_music">Keep network connected, play normally</string>
+
+    <string name="poweramp_music">No additional setup required, play normally</string>
+
+
+    <string name="qishui_music">Enable the "Bluetooth lyrics" feature</string>
+
+    <string name="kuwo_music">No additional setup required, play normally</string>
+
+    <string name="kuwo_car_music">No additional setup required, play normally</string>
+
+    <plurals name="api_words_breakdown">
+        <item quantity="one">Word Breakdown (%1$d word):</item>
+        <item quantity="other">Word Breakdown (%1$d words):</item>
+    </plurals>
+
+    <plurals name="api_total_lines">
+        <item quantity="one">%1$d line in total</item>
+        <item quantity="other">%1$d lines in total</item>
+    </plurals>
+</resources>

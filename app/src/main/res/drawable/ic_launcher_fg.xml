@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 中央：彩虹色音乐符号（符头 + 符杆 + 符尾），单一 path 填充垂直彩虹渐变 -->
+    <path android:pathData="M35,64 a11,8.5 0 1,0 22,0 a11,8.5 0 1,0 -22,0 Z M55,35 L59,35 L59,61 L55,61 Z M55,35 L74,44 L70,48 L55,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="30"
+                android:endX="0"
+                android:endY="80">
+                <item android:color="#FFFF4D4D" android:offset="0.00"/>
+                <item android:color="#FFFF8A3D" android:offset="0.20"/>
+                <item android:color="#FFFFD84D" android:offset="0.40"/>
+                <item android:color="#FF5BE59A" android:offset="0.60"/>
+                <item android:color="#FF4CC9F0" android:offset="0.80"/>
+                <item android:color="#FFB06CF3" android:offset="1.00"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 四周：各种颜色的小粒子 -->
+    <path android:fillColor="#FFFF8A3D" android:pathData="M63,24 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z"/>
+    <path android:fillColor="#FF5BE59A" android:pathData="M24,32 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z"/>
+    <path android:fillColor="#FF7BBDE0" android:pathData="M77,30 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+    <path android:fillColor="#FF4CC9F0" android:pathData="M22,56 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z"/>
+    <path android:fillColor="#FFFFD84D" android:pathData="M82,52 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z"/>
+    <path android:fillColor="#FFFF6E9A" android:pathData="M26,80 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z"/>
+    <path android:fillColor="#FFB06CF3" android:pathData="M75,82 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+    <path android:fillColor="#FFFF4D4D" android:pathData="M55,87 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z"/>
+</vector>

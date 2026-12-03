@@ -1,0 +1,23 @@
+星幕 StarCurtain
+Copyright (C) 2026 Maple_kai
+
+本程序是自由软件：你可以依据自由软件基金会发布的 GNU 通用公共许可证
+（第 3 版或你选择的任何更新版本）的条款重新分发和/或修改它。
+
+本程序包含来自 SuperLyric 4.2 的代码：
+  SuperLyric  Copyright (C) 2025-2026 HChenX
+  https://github.com/HChenX/SuperLyric
+  License: GNU GPL v3
+
+对 SuperLyric 代码的修改说明：
+  - 将 lyric-kernel / shared / hook-anchors / hooks-id / lyric-hook /
+    lyric-network / lyric-service 七个库模块并入本工程并随本 APK 一起编译；
+  - 模块入口改为 com.hchen.superlyric.HookEntrance，作用域扩展为
+    system + SystemUI + SuperLyric 支持的全部音乐应用；
+  - 内置了 SuperLyric 的设置界面（miuix），并接入本项目的状态栏歌词层；
+  - 修改了 R / BuildConfig 引用以适配宿主包名，调整了资源与主题合并方式。
+
+其他第三方组件（各自保留原许可）：
+  SuperLyricApi (Apache-2.0)、HookTool、DexKit (Apache-2.0)、
+  MMKV (BSD-3-Clause)、OkHttp (Apache-2.0)、Gson (Apache-2.0)、
+  miuix / Jetpack Compose / AndroidX (Apache-2.0)、lyrics-core (Apache-2.0)

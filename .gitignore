@@ -1,0 +1,50 @@
+# Gradle / 閺嬪嫬缂撴禍褏澧?
+.gradle/
+build/
+*/build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Android Studio 閺堫剙婀撮柊宥囩枂
+.navigation/
+.something
+
+# 缁涙儳鎮曢弬鍥︽閿涘牆宕堟稉鍥у焼娴肩媴绱?
+*.jks
+*.keystore
+*.pem
+*.pk8
+*.x509.pem
+
+# 缁崵绮洪弬鍥︽
+.DS_Store
+Thumbs.db
+
+# 閺冦儱绻?
+*.log
+
+# 绗笁鏂?APK / 涓存椂鏂囦欢
+*.apk
+lsposed-mgr.apk
+.diag/
+.kotlin/
+# 璇嫹璐濈殑宓屽鐩綍
+/RainbowStatusBarLyric/
+
+# 打包产物
+app/release/
+.diag/
+.idea/
+.gradle/
+.kotlin/
+RainbowStatusBarLyric/

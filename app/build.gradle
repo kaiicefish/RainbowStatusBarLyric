@@ -1,0 +1,118 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace 'com.rainbow.statusbarlyric'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId "com.maple.starcurtain"
+        minSdk 30
+        targetSdk 34
+        versionCode 442
+        versionName "1.0"
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+        aidl true
+        compose true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('release.keystore')
+            storePassword 'rainbow123456'
+            keyAlias 'rainbow'
+            keyPassword 'rainbow123456'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    // SuperLyric 引擎（本地模块）
+    implementation project(':lyric-kernel')
+    implementation project(':shared')
+    implementation project(':hook-anchors')
+    implementation project(':hooks-id')
+    implementation project(':lyric-hook')
+    implementation project(':lyric-network')
+    implementation project(':lyric-service')
+    implementation 'com.github.HChenX:HookTool:3.2.2'
+    implementation 'com.github.HChenX:SuperLyricApi:4.0'
+    implementation 'org.luckypray:dexkit:2.3.0'
+    implementation 'com.github.HChenX:DexkitCache:1.1'
+    implementation 'com.tencent:mmkv:2.4.3'
+    implementation 'com.squareup.okhttp3:okhttp:5.5.1'
+    implementation 'com.google.code.gson:gson:2.15.0'
+    implementation 'com.github.getActivity:XXPermissions:28.3'
+    implementation 'com.mocharealm.accompanist:lyrics-core:0.5.0'
+    compileOnly 'io.github.libxposed:api:101.0.1'
+    implementation 'io.github.libxposed:service:102.0.0'
+    compileOnly project(':processor')
+    annotationProcessor project(':processor')
+
+    // SuperLyric 界面所需的 miuix / Compose 依赖（0.9.4 需要 Kotlin 2.4 + compileSdk 37）
+    implementation platform('androidx.compose:compose-bom:2026.09.00')
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0'
+    implementation 'top.yukonga.miuix.kmp:miuix-core-android:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-ui-android:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-preference-android:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-blur-android:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-icons-android:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-shader-android:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-squircle-android:0.9.4'
+
+    implementation 'com.google.android.material:material:1.12.0'
+    // libxposed API 102（新模块框架，与 SuperLyric 同代）
+    // SuperLyric 4.x API（v4：整份歌词 + 当前句索引 + 播放位置）
+    implementation 'com.github.HChenX:SuperLyricApi:4.0'
+    // Compose：设置页 UI
+    implementation platform('androidx.compose:compose-bom:2024.09.02')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.animation:animation'
+    implementation 'dev.chrisbanes.haze:haze:1.4.0'
+    implementation 'dev.chrisbanes.haze:haze-materials:1.4.0'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.9.2'
+    implementation 'androidx.core:core-ktx:1.17.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.5'
+}

@@ -1,0 +1,5 @@
+minApiVersion=101
+targetApiVersion=101
+staticScope=false
+name=星幕 StarCurtain
+description=状态栏/桌面歌词 · 内置 SuperLyric 歌词引擎

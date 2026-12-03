@@ -1,0 +1,1583 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
+
+    <ScrollView
+        android:id="@+id/content_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/background"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="12dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="32dp">
+
+        <LinearLayout
+            android:id="@+id/panel_main"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <!-- 分区大标题 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingStart="4dp"
+            android:text="@string/menu_main"
+            android:textColor="@color/text_primary"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <!-- 总开关卡片 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/menu_main"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Switch
+                android:id="@+id/cb_enable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                android:text="@string/enable_module"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_boot_autostart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/boot_autostart"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_own"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/enable_own_overlay"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_hide_original"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                        android:text="@string/hide_original_label"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_desktop"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/enable_desktop"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/enable_status"
+                android:textColor="@color/text_primary" />
+        </LinearLayout>
+
+        <!-- 支持软件说明卡片 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/supported_apps_title"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="3dp"
+                android:text="@string/supported_apps_list"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/panel_appearance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingStart="4dp"
+            android:text="@string/menu_appearance"
+            android:textColor="@color/text_primary"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/section_color"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_colors"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/colors_label"
+                android:textColor="@color/text_primary" />
+
+            <EditText
+                android:id="@+id/et_colors"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:hint="@string/colors_hint"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/row_swatches"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/section_font"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Switch
+                android:id="@+id/cb_follow_font"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                android:text="@string/follow_system_font"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:id="@+id/tv_font_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/font_size"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_font_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_font_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <Switch
+                android:id="@+id/cb_sub_lyric"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/sub_lyric"
+                android:textColor="@color/text_primary" />
+
+            <LinearLayout
+                android:id="@+id/layout_sub_gap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_sub_gap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/sub_lyric_gap"
+                    android:textColor="@color/text_primary" />
+
+                <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                    android:id="@+id/sb_sub_gap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <Switch
+                android:id="@+id/cb_frame_rate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/frame_rate"
+                android:textColor="@color/text_primary" />
+
+            <RadioGroup
+                android:id="@+id/rg_frame_rate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <RadioButton
+                    android:id="@+id/rb_fps_unlimited"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                                android:text="@string/fps_unlimited"
+                    android:textColor="@color/text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rb_fps_60"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                                android:text="@string/fps_60"
+                    android:textColor="@color/text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rb_fps_90"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                                android:text="@string/fps_90"
+                    android:textColor="@color/text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rb_fps_120"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                                android:text="@string/fps_120"
+                    android:textColor="@color/text_primary" />
+            </RadioGroup>
+
+            <Switch
+                android:id="@+id/cb_tilt_lyric"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                        android:text="@string/tilt_lyric"
+                android:textColor="@color/text_primary" />
+
+            <LinearLayout
+                android:id="@+id/layout_tilt_amount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_tilt_amount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/tilt_amount"
+                    android:textColor="@color/text_primary" />
+
+                <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                    android:id="@+id/sb_tilt_amount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tv_tilt_return"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/tilt_return"
+                    android:textColor="@color/text_primary" />
+
+                <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                    android:id="@+id/sb_tilt_return"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <Switch
+                android:id="@+id/cb_niguang"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/niguang"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="-4dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/niguang_desc"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <Switch
+                android:id="@+id/cb_edge_fade"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/edge_fade"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_line_dissolve"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/line_dissolve"
+                android:textColor="@color/text_primary" />
+        </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/panel_effects"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingStart="4dp"
+            android:text="@string/menu_effects"
+            android:textColor="@color/text_primary"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/section_effect"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_flow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/flow_speed"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_flow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_flow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_breath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/breath_range"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_breath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_breath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_period"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/breath_period"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_period"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_period"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/section_warp"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/warp_effect"
+                android:textColor="@color/text_primary" />
+
+            <Spinner
+                android:id="@+id/sp_warp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/tv_warp_amp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/warp_amp"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_warp_amp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_warp_amp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_warp_freq"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/warp_freq"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_warp_freq"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_warp_freq"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_warp_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/warp_speed"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_warp_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_warp_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/panel_particles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingStart="4dp"
+            android:text="@string/menu_particles"
+            android:textColor="@color/text_primary"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/section_dissolve"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Switch
+                android:id="@+id/cb_dissolve"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                android:text="@string/dissolve_enable"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_burst"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/burst_enable"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/sw_burst_sync"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                        android:text="@string/burst_sync_label"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_radial"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/radial_enable"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_touch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/enable_touch"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_particle_spin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/particle_spin_enable"
+                android:textColor="@color/text_primary" />
+
+            <Switch
+                android:id="@+id/cb_particle_3d"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/particle_3d_enable"
+                android:textColor="@color/text_primary" />
+
+            <!-- 粒子拖尾 -->
+            <Switch
+                android:id="@+id/cb_particle_trail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/particle_trail"
+                android:textColor="@color/text_primary" />
+
+            <LinearLayout
+                android:id="@+id/layout_trail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_trail_length"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/trail_length"
+                    android:textColor="@color/text_primary" />
+
+                <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                    android:id="@+id/sb_trail_length"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tv_trail_duration"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/trail_duration"
+                    android:textColor="@color/text_primary" />
+
+                <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                    android:id="@+id/sb_trail_duration"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tv_trail_opacity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/trail_opacity"
+                    android:textColor="@color/text_primary" />
+
+                <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                    android:id="@+id/sb_trail_opacity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- 溶解粒子参数 -->
+            <TextView
+                android:id="@+id/tv_dissolve_step"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/dissolve_step"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_dissolve_step"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_dissolve_step"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_dissolve_life"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/dissolve_life"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_dissolve_life"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_dissolve_life"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_dissolve_rise"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/dissolve_rise"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_dissolve_rise"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_dissolve_rise"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_dissolve_spread"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/dissolve_spread"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_dissolve_spread"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_dissolve_spread"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_dissolve_height"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                android:text="@string/dissolve_height"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_dissolve_height"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+            <EditText
+                android:id="@+id/et_dissolve_height"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_dissolve_size"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/dissolve_size"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_dissolve_size"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_dissolve_size"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <!-- 四周粒子参数 -->
+            <TextView
+                android:id="@+id/tv_radial_life"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/radial_life"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_radial_life"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_radial_life"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_radial_speed"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/radial_speed"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_radial_speed"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_radial_speed"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_radial_spread"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/radial_spread"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_radial_spread"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_radial_spread"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_radial_size"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/radial_size"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_radial_size"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_radial_size"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <!-- 爆炸算法参数（动画外框） -->
+            <TextView
+                android:id="@+id/tv_burst_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="@string/burst_params"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_burst_algorithm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/burst_algorithm"
+                android:textColor="@color/text_primary" />
+
+            <Spinner
+                android:id="@+id/sp_burst_algorithm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/tv_burst_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/burst_speed"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_burst_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_burst_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_burst_life"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/burst_life"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_burst_life"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_burst_life"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_burst_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/burst_size"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_burst_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_burst_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_burst_gravity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/burst_gravity"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_burst_gravity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_burst_gravity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_burst_drag"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/burst_drag"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_burst_drag"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_burst_drag"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_burst_density"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/burst_density"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_burst_density"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_burst_density"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_burst_interval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/burst_interval"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_burst_interval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_burst_interval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_burst_advance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/burst_advance"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_burst_advance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_burst_advance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_max_particles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/max_particles"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_max_particles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_max_particles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_particle_cores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/particle_cores"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_particle_cores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/wind_title"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Switch
+                android:id="@+id/cb_wind"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                        android:text="@string/wind_enable"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:id="@+id/tv_wind_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/wind_speed"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_wind_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/tv_wind_angle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/wind_angle"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_wind_angle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.rainbow.statusbarlyric.ui.WindPreviewView
+                android:id="@+id/wind_preview"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="6dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/particle_shape"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/sp_particle_shape"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+
+            <Switch
+                android:id="@+id/cb_sprite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                android:text="@string/particle_sprite_enable"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:id="@+id/tv_sprite_path"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/particle_sprite_path"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/et_sprite_path"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <Switch
+                android:id="@+id/cb_sprite_color_custom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                android:text="@string/sprite_color_custom"
+                android:textColor="@color/text_primary" />
+
+            <com.rainbow.statusbarlyric.view.ColorFlowView
+                android:id="@+id/color_flow_bar"
+                android:layout_width="match_parent"
+                android:layout_height="11dp"
+                android:layout_marginTop="6dp" />
+
+            <com.rainbow.statusbarlyric.view.ColorPickerView
+                android:id="@+id/color_picker"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/sprite_size_label"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/et_sprite_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/panel_position"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingStart="4dp"
+            android:text="@string/menu_position"
+            android:textColor="@color/text_primary"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/section_position"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_overlay_x"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/overlay_x"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_overlay_x"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_overlay_x"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_overlay_y"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/overlay_y"
+                android:textColor="@color/text_primary" />
+
+            <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                android:id="@+id/sb_overlay_y"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <EditText
+                android:id="@+id/et_overlay_y"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edit_round"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <Switch
+                android:id="@+id/cb_particle_separate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                        android:text="@string/particle_separate"
+                android:textColor="@color/text_primary" />
+
+            <LinearLayout
+                android:id="@+id/layout_particle_pos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_particle_px"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/particle_px"
+                    android:textColor="@color/text_primary" />
+
+                <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                    android:id="@+id/sb_particle_px"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tv_particle_py"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/particle_py"
+                    android:textColor="@color/text_primary" />
+
+                <SeekBar style="@style/Widget.Rainbow.SeekBar"
+                    android:id="@+id/sb_particle_py"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- 操作按钮 -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/save" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_reset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="@color/surface_variant"
+            android:textColor="@color/on_surface"
+            android:text="@string/reset" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_overlay_permission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:visibility="gone"
+            android:backgroundTint="@color/surface_variant"
+            android:textColor="@color/on_surface"
+            android:text="@string/overlay_permission" />
+
+    </LinearLayout>
+    </ScrollView>
+
+    <!-- 底部悬浮胶囊导航（星流风格） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="14dp"
+        android:orientation="horizontal"
+        android:background="@drawable/bg_nav_pill"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:elevation="10dp">
+
+        <TextView
+            android:id="@+id/tab_main"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@android:color/transparent"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/menu_main"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_appearance"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@android:color/transparent"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/menu_appearance"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_effects"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@android:color/transparent"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/menu_effects"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_particles"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@android:color/transparent"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/menu_particles"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_position"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@android:color/transparent"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="@string/menu_position"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

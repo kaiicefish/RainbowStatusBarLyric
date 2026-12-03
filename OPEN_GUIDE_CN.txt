@@ -1,0 +1,663 @@
+======================================================================
+彩虹歌词 RainbowStatusBarLyric 开放开发文档
+Open development guide for AI agents and Android developers
+======================================================================
+
+项目路径：
+  D:\GITHUBCode\CaihongGeci\proj\RainbowStatusBarLyric
+
+文档目标：
+  让另一位 AI 或 Android 开发者不靠长时间猜测，就能理解这个模块的
+  功能边界、进程结构、歌词来源、绘制管线、粒子系统、配置系统和已知限制。
+
+生成依据：
+  当前仓库源码（app/build.gradle versionName "3.3"）。
+  代码不是标准 Android SDK 工程，而是 Xposed/LSPosed/LSPatch 模块。
+
+----------------------------------------------------------------------
+1. 项目定位
+----------------------------------------------------------------------
+
+这是一个 Android 歌词悬浮窗 Xposed 模块：
+- 应用包名：com.rainbow.statusbarlyric
+- 依赖：Xposed API 82（compileOnly），SuperLyricApi（AIDL + Java 类，LGPL）
+- 运行框架：LSPosed 或 LSPatch
+- Android：minSdk 26，compile/target 34
+- 默认关闭直接接管网易云歌词绘制，改为“SuperLyric 取歌词 +
+  模块自己的常驻前台服务画悬浮窗”。
+- 悬浮窗不可触摸，不拦截下层 App 的手势；粒子触摸通过 Root 读触摸屏实现。
+
+模块不直接解析音乐 App 的私有歌词格式。它依赖 SuperLyric 已经抓到的
+“当前行 + 可选逐字时间”，SuperLyric 负责各音乐 App 的歌词适配层。
+
+----------------------------------------------------------------------
+2. 目录与关键类地图
+----------------------------------------------------------------------
+
+app/src/main/java/com/rainbow/statusbarlyric/
+
+XposedEntry.java
+  Xposed 入口。按 SupportedApps 过滤包名/进程名，等 Application 就绪后
+  初始化 ConfigHost、安装网易云隐藏 Hook、通知模块自身进程启动歌词服务，
+  并注册 SuperLyric 转发器。
+
+core/Config.java
+  跨进程配置读取。不引用 Xposed API，模块界面进程也能安全加载。
+
+core/ConfigStore.java
+  设置界面使用的写入端。写 SharedPreferences + rainbow.conf + /data/local/tmp。
+
+core/ConfigFile.java
+  用 files/rainbow.conf 的 key=value 文本文件兜底 SP 写不进去的 ROM。
+
+core/ConfigHost.java
+  只被 Hook 进程加载。组合 LSPatch 的本地 SP 与 LSPosed 的
+  XSharedPreferences 两个来源。
+
+core/SuperLyricBridge.java
+  SuperLyric 系统 Binder 接收端，把 SuperLyricData 转成 LyricPacket。
+
+core/SupportedApps.java
+  SuperLyric 支持的音乐 App 包名白名单。
+
+core/OwnLyricEngine.java
+  新渲染链路入口：启动 RainbowOverlayHost、启动 SuperLyric 接收、
+  过滤“努力获取歌词/暂无歌词/纯音乐”等状态文本。
+
+core/LyricBus.java
+  向所有受支持 App 和模块自己发送 CONFIG_CHANGED 广播的通道。
+
+core/FlowShader.java
+  彩虹渐变统一工厂：固定 360px 周期、首尾无缝、REPEAT 模式。
+
+core/DissolveEffect.java
+  旧式“文字持续向上冒粒子”的粒子池实现，按 View 隔离。
+
+core/ParticleShape.java
+  圆形/五角星/三角形的内置粒子形状。
+
+core/WarpEffect.java
+  热浪/水波/抖动三类离屏位图扭曲。
+
+core/LyricRenderer.java
+  旧 Netease 接管路径的离屏渲染调度。
+
+core/PaintTinter.java + DrawHook.java + OverlayTracker.java
+  “关闭自绘悬浮窗、直接染网易云原歌词”的旧路径。
+
+core/NeteaseLyricSuppressor.java
+  隐藏网易云原版桌面/状态栏歌词，但仍让网易云状态机照常跑。
+
+core/SpriteStore.java
+  PNG 粒子贴图加载与缓存；普通读不到时用 root cp 到应用目录再读。
+
+view/RainbowOverlayHost.java
+  自绘悬浮窗宿主：窗口参数、同包多进程租约、配置广播、歌词分发。
+
+view/RainbowOverlayView.java
+  自绘歌词 View：文本布局、渐变/呼吸/扭曲、持续粒子、唱完炸粒。
+
+lyric/LyricFloatingService.java
+  模块自己的常驻前台服务。
+
+lyric/LyricStartReceiver.java / LyricDataReceiver.java / BootStarterReceiver.java
+  拉起服务、接收宿主转发的当前歌词、开机自启。
+
+lyric/TouchMonitor.java
+  Root + getevent 读取全局触摸屏坐标。
+
+ui/SettingsActivity.java + res/layout/activity_settings.xml
+  设置界面。
+
+core/DiagLog.java / CrashLogger.java / XLog.java
+  文件日志、崩溃捕获和统一日志。
+
+com/hchen/superlyricapi/*
+  从 SuperLyricApi 仓库带进源码的 AIDL/数据类（LGPL 2.1 头保留）。
+
+----------------------------------------------------------------------
+3. 歌词数据从哪来
+----------------------------------------------------------------------
+
+3.1 SuperLyric Binder
+
+SuperLyric 通常以一个系统/共享 Binder 服务暴露，服务名固定为
+"super_lyric"。模块通过反射 android.os.ServiceManager#getService 拿到
+IBinder，不直接写死 SuperLyricHelper，避免宿主 APK 解析不到依赖。
+
+注册成功后收到两类回调：
+- onLyric(publisher, SuperLyricData)：新歌词行
+- onStop(publisher, SuperLyricData)：暂停/停止
+
+模块只关心 SuperLyricData.getLyric()，即当前歌词行 SuperLyricLine：
+- text：整行文本
+- words：SuperLyricWord[]，可选，每个词有 startTime/endTime
+- startTime / endTime：整行起止时间
+
+SuperLyricBridge 把它整理成 LyricPacket：
+- text
+- words[] / wordStarts[] / wordEnds[]
+- lineStart / lineEnd
+
+空行、纯 "......"、没有歌词的行会被丢弃。
+
+3.2 为什么要同时装两条接收路径
+
+模块自己的 LyricFloatingService 在模块进程里会直接注册 SuperLyric
+Receiver；同时，被 Hook 的音乐 App 进程也会作为“转发器”把收到的
+SuperLyric 数据用显式广播发回模块包。
+
+目的：
+- 模块服务被用户划掉后，下一次音乐 App 打开时能重新拉起服务；
+- 音乐 App 进程启动后立刻转发当前句，避免模块服务晚连接而漏掉歌词；
+- RainbowOverlayView 对完全相同的文本去重，重复事件不会反复炸粒子。
+
+----------------------------------------------------------------------
+4. 进程与启动流程
+----------------------------------------------------------------------
+
+受支持的音乐 App 启动时：
+
+1. XposedEntry.handleLoadPackage 检查 packageName/processName。
+2. 等到 Application 创建后：
+   a. AppContext.set(app)
+   b. CrashLogger.install(app)
+   c. cfg = ConfigHost.host()
+   d. 网易云进程调用 NeteaseHook.hook(...)
+   e. 发 START_LYRIC 广播给 com.rainbow.statusbarlyric
+   f. 注册 SuperLyricBridge，把歌词转发到 LYRIC_DATA 广播
+   g. 有 root 时执行 su am start-foreground-service 拉起模块服务
+
+模块进程：
+
+1. LyricStartReceiver/LyricDataReceiver 收到广播。
+2. startForegroundService(LyricFloatingService)。
+3. LyricFloatingService.onCreate：
+   a. 尝试 root appops 授权 SYSTEM_ALERT_WINDOW
+   b. 启动低重要性前台通知（foregroundServiceType=mediaPlayback|specialUse）
+   c. 读 ConfigFile；存在则用文件里的配置，否则 ConfigHost
+   d. OwnLyricEngine.start
+   e. TouchMonitor.start
+4. OwnLyricEngine：
+   a. RainbowOverlayHost.start
+   b. SuperLyricBridge.start
+5. 服务是 START_STICKY；BOOT_COMPLETED 也会启动服务。
+
+模块自身进程没有 Xposed 环境，所以：
+- Config 不能引用 Xposed API；
+- XLog 用反射调用 XposedBridge.log；
+- 真正的 Hook 只放在 XposedEntry/NeteaseHook/DrawHook。
+
+----------------------------------------------------------------------
+5. 悬浮窗生命周期与同包多进程租约
+----------------------------------------------------------------------
+
+RainbowOverlayHost 是模块进程内的静态单例。
+
+窗口参数：
+- type：TYPE_APPLICATION_OVERLAY
+- flags：FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCHABLE | FLAG_LAYOUT_IN_SCREEN
+- format：TRANSLUCENT
+
+窗口永远不可触摸，因此不会吃掉音乐 App/桌面任意区域的手势。
+
+布局：
+- 持续向上粒子模式：整行宽，高度 = 歌词高 + 底部留白 + dissolveHeight，
+  按 overlayY% 定位；
+- 炸粒/向四周模式：整块屏幕画布，左上角为 0,0，歌词基线按 overlayY%
+  在画布内定位。
+
+同包多进程：
+SuperLyric 可能注入音乐 App 多个进程。为避免每个进程都叠一个悬浮窗，
+宿主在 files/rainbow_overlay_lease 里写 pid + 时间戳：
+- 若同包其它进程活着且 90 秒内续过租约，本进程不抢；
+- 收到歌词/配置时续租；
+- 持有租约的进程负责 addView/updateViewLayout。
+
+配置广播：
+模块进程注册 LyricBus.ACTION_CONFIG。收到后：
+- 把 extras 转成 Config（广播里带完整配置，优先使用）；
+- ConfigStore.save 把这份配置再写一次，保证持久文件与即时生效一致；
+- applyConfig，随后按总开关决定是否隐藏窗口。
+
+----------------------------------------------------------------------
+6. 配置系统：为什么有三份配置和一种“内存覆盖”
+----------------------------------------------------------------------
+
+写入端（设置界面）保存到：
+1. SharedPreferences：rainbow_config
+2. files/rainbow.conf（key=value UTF-8，普通文件）
+3. /data/local/tmp/rainbow_lyric_prefs.xml
+
+LSPosed 模式下：
+- 设置界面在 com.rainbow.statusbarlyric 进程；
+- 网易云进程用 XSharedPreferences 读模块私有 SP；
+- 高版本 Android 对私有目录权限收紧，所以同步一份公共 tmp 和 world-readable
+  权限兜底。
+
+LSPatch 模式下：
+- 设置界面和 Hook 在同一个音乐 App 进程；
+- 直接读普通 SharedPreferences 即可；
+- 不需要公开数据目录权限。
+
+读取优先级（Config.raw）：
+1. 广播 Intent extras 构造的内存 Map（最新保存立即生效，最高优先）
+2. tmp 或 SP 中时间戳更新的一份
+3. 另一份
+4. 内置默认值
+
+所有键统一以 String 存储。Config 解析时带下限/上限/映射规则。
+
+广播：
+保存后 LyricBus.sendConfigChanged 会向 SupportedApps 全部包 + 模块自身
+发送 CONFIG_CHANGED。每个接收进程把 extras 当成新 Config 使用。
+
+配置默认值可看 ConfigStore.defaults()。重要默认值：
+- enabled=true
+- own_overlay=true
+- desktop=true，status=true（默认都接管）
+- overlay_x=50，overlay_y=62
+- font_size=22sp，follow_system_font=true
+- colors=首尾同色的 7 色彩虹
+- flow_speed=80 px/s
+- breath_range=40%，breath_period=2600ms
+- warp_effect=1（热浪），amp=3，freq=9/100，speed=12/10
+- dissolve=true，step=2，life=18/10s，rise=60，spread=42，
+  height=90，size=26/10px
+- burst=false，algorithm=0，interval=330ms，advance=100ms
+- max_particles=1600，代码硬上限=12000
+
+设置界面的数值输入框允许填超出滑块默认范围的值。读取时会把超出值重新
+映射到滑块进度并动态扩展 slider max，滑条显示为红色表示“超出默认上限”。
+
+----------------------------------------------------------------------
+7. 自绘歌词文本绘制
+----------------------------------------------------------------------
+
+RainbowOverlayView 是普通 View，onDraw 每帧：
+
+1. 若 lyric 为空：只保留还在飞行的粒子，其余直接返回。
+2. 调用 preparePaint：设置/重建 LinearGradient、呼吸 alpha、推进流光相位。
+3. 决定是否需要离屏 Bitmap：
+   - dissolve 或 warp 需要先把整句歌词画进透明离屏 bitmap；
+   - 不需要离屏时直接 drawText 到 canvas。
+4. 文本是单行。宽度不够时：
+   - TextUtils.ellipsize 截断；
+   - 字号从配置值逐步缩小到 10sp*density 仍不够才保留省略号。
+5. 位置：
+   - 非全屏窗口：水平按 overlayX%，垂直尽量靠窗口底部；
+   - 全屏窗口：水平按 overlayX%，基线 y = height * overlayY / 100。
+
+字体：
+- fontSizeSp 以 sp 计；
+- followSystemFont=true 时用 scaledDensity/density 乘一次，否则只按 density；
+- 受系统字体缩放影响。
+
+----------------------------------------------------------------------
+8. 流光渐变与呼吸
+----------------------------------------------------------------------
+
+FlowShader 是唯一的渐变工厂：
+- 固定周期 SPAN=360px，和 View/歌词宽度无关，桌面、状态栏、每段文字都对齐；
+- 首色自动补到末尾，配合 REPEAT 无接缝跳变；
+- 偏移量直接由 System.nanoTime * flowSpeed 求模，掉帧后相位连续。
+
+呼吸：
+- textPaint alpha 每帧由正弦曲线计算；
+- 最低亮度 = 1 - breathRange/100；
+- period 是毫秒配置，最小 100ms。
+
+自绘路径里不需要 SpanStripper，因为文字由模块自己画；
+旧 Netease 路径才用 SpanStripper 剥掉宿主卡拉OK染色 span。
+
+----------------------------------------------------------------------
+9. 扭曲效果
+----------------------------------------------------------------------
+
+WarpEffect 处理离屏 Bitmap，不处理文字对象：
+
+热浪：
+- 每 2px 一条水平切片；
+- 每行 sin(y*freq - phase)*amp*包络，包络让上下边缘幅度大、中间稳；
+- 只做水平位移，避免垂直切片错位造成横缝。
+
+水波：
+- 16 列、每 4px 一行的网格；
+- 按到画面中心距离做水平径向正弦位移；
+- 接近左右边缘时位移衰减，避免字从中裂开；
+- 网格块四向带 overlap。
+
+抖动：
+- 每 3px 一条切片；
+- 每帧 24fps 时间片 + hash(y, frame) 生成伪随机水平/轻微垂直位移。
+
+所有切片复制源图时带重叠和 FILTER_BITMAP_FLAG，防止白缝/硬边。
+
+----------------------------------------------------------------------
+10. 粒子模式 A：持续向上冒粒子（DissolveEffect）
+----------------------------------------------------------------------
+
+设计意图：
+- 不判断换句，只要当前帧文字有像素，就持续向粒子池补充粒子；
+- 歌词显示多久，粒子就冒多久；切换歌词时旧粒子自然衰减而不是突然清空。
+
+实现流程（onDraw 有歌词时）：
+1. ensureFrameCanvas 得到离屏 bitmap。
+2. drawLyric 把当前歌词画到 bitmap。
+3. canvas 把 bitmap 原样贴到屏幕。
+4. DissolveEffect.emit：
+   - 每 80ms 只补一批；
+   - 每批预算约 18*2/step 个；
+   - 按 dissolveStep 步长扫描文字像素，alpha>=36 才视为字形；
+   - 用 stride 均匀采样；sampleBias 每批轮换，粒子轮流覆盖不同像素；
+   - 初始位置=字形像素坐标；
+   - 初速度：水平向两侧扩散 + 随机抖动，垂直向上 rise；
+   - 寿命来自 dissolveLife；
+   - 颜色取文字位图像素的 ARGB（继承彩虹渐变/呼吸）。
+5. DissolveEffect.draw：
+   - 每帧对活动粒子减寿命；
+   - 加 GRAVITY=14 的重力、空气阻力；
+   - 到达 dissolveHeight 或窗口边缘时逐步淡出；
+   - alpha 与 sqrt(剩余寿命比例) 成正比；
+   - 死亡后原地压实数组，释放容量给下一批。
+6. 歌词清空时只要池里还有粒子，onDraw 仍继续画，直到全部自然消失。
+
+粒子大小：
+- dissolveSize 配置值除以 10 得到直径 px；
+- 飞行半径随剩余寿命从大变小。
+
+粒子形状：
+- shape=0 圆形；
+- shape=1 五角星；
+- shape=2 三角形；
+- 每个粒子带随机旋转种子；
+- 启用 PNG 贴图时贴图优先。
+
+粒子上限：
+- maxParticles 默认 1600，代码 clamp [100, 12000]；
+- 数组预分配上限 12000，实际 maxParticles 可动态低于它。
+
+----------------------------------------------------------------------
+11. 粒子模式 B：唱完再炸/逐字爆炸（burst）
+----------------------------------------------------------------------
+
+这是 UI 里“唱完再炸（逐字优先，无逐字则整行）”的模式。
+同一时间只允许 dissolve / burst / radial 三者之一生效。
+
+Slot 构建（rebuildSlots）：
+1. 优先使用 SuperLyricWord[]：
+   - 仅当 words 拼接后等于去掉空白的整行、且总宽度放得下时；
+   - 每个 word 就是一个 Slot，slot.x 按测量宽度连续排。
+2. 其次按字形单位拆分：
+   - CJK 汉字/假名/谚文逐字；
+   - 连续 Latin/数字合并成一个词；
+   - 标点单独；
+   - 空白只作为分隔不生成 Slot。
+3. 无法可靠拆分时整个可见行只生成一个 Slot。
+
+爆炸调度（schedulePacket）：
+1. 有逐字时间且 Slot 数匹配：
+   - 以第一个 wordStart 为基准；
+   - delay = wordEnd[i] - base - burstAdvance。
+2. 没有逐字时间但有行起止：
+   - 把 lineEnd-lineStart 均分给各 Slot；
+   - delay = per*(i+1) - burstAdvance。
+3. 都没有时：
+   - delay = burstInterval*(i+1) - burstAdvance。
+
+burstAdvance 是整体提前量，代码里已经确保 delay>=0。
+可以理解成“在歌词真正唱完前一点点”开始炸，用于校正听感偏差。
+
+触发后（burstGlyph）：
+1. 用 maskPaint 把未炸 Slot 字形画到 burstMask 透明位图；
+2. 遍历该 Slot 包围盒内 alpha>=90 的像素；
+3. 按 burstDensity 决定采样 step（density 越大 step 越小）；
+4. 受 maxParticles 和预算共同限制；
+5. 每个字形像素生成一个 Particle，firework=true；
+6. Slot 被标记 burstDone，但文本仍继续显示；
+   所以效果是“字形保留 + 字形范围喷烟花”，不是文字整字消失。
+
+炸开算法（burstAlgorithm）：
+- 0 球形烟花：随机 360 度方向 + 钟形随机速度；
+- 1 字形外扩：沿字形像素到中心的方向外扩 + 抖动；
+- 2 心形：先按心形参数方程摆放粒子，再沿心形方向飞；
+- 3 环形：从围绕中心的圆上飞出；
+- 4 螺旋：阿基米德螺线采样，切向+径向外飞。
+
+粒子物理：
+- 每帧寿命递减；
+- 速度 *= drag^dt，drag 越大衰减越快；
+- vy += gravity*dt，火花下落；
+- 超出屏幕外 margin 或寿命耗尽即移除；
+- 透明度 = sqrt(剩余寿命比例)*闪烁噪声。
+
+换歌：
+- 收到与当前不同的歌词时，先把所有未炸 Slot 立即 burstAllSlots；
+- 然后替换 lyric、重建 Slot、重画 burstMask；
+- 已经产生的粒子不会在换句瞬间清空，继续飞完生命周期。
+
+----------------------------------------------------------------------
+12. PNG 贴图粒子
+----------------------------------------------------------------------
+
+配置：
+- particle_sprite_enabled：开关
+- particle_sprite：PNG 绝对路径
+- particle_sprite_size：显示边长（px，允许填大值）
+- sprite_color_custom / sprite_color：颜色设置
+- particle_shape：内置形状；PNG 开启时贴图优先
+
+SpriteStore 流程：
+1. 普通 File 读取 BitmapFactory.decodeFile；
+2. 失败且有 root 时执行 su -c cp 到应用 files/sprite_tmp.png 再读；
+3. 以 path 为 key 缓存 Bitmap。
+
+绘制：
+- drawSprite 按图片原始宽高比换算 RectF；
+- canvas.translate + canvas.rotate(p.rot)；
+- 半透明 paint 控制淡出；
+- 持续粒子和炸粒共用这一绘制分支。
+
+需要留意的实现事实：
+- 绘制前粒子 Paint 已被 setColor 成基色/自定义色，Android drawBitmap 会按
+  Paint 做颜色过滤，因此彩色 PNG 可能被着色/染色；
+- 若要求“完全保留 PNG 自身颜色”，绘制入口应强制使用不染色的 Paint，
+  当前代码里这一层不是显式无色分支。
+
+----------------------------------------------------------------------
+13. 触摸互动：全局坐标、不拦截下层点击
+----------------------------------------------------------------------
+
+窗口自身 FLAG_NOT_TOUCHABLE，所以不会拦截普通操作。
+
+Root 全局触摸：
+1. LyricFloatingService 启动 TouchMonitor；
+2. su getevent -lp 找出带 ABS_MT_POSITION_X/Y 的触摸设备；
+3. su getevent -lt <device> 读取事件流；
+4. 解析 BTN_TOUCH/ABS_MT_TRACKING_ID/ABS_MT_POSITION_X/Y/SYN_REPORT；
+5. 用 device maxX/maxY 映射到真实屏幕尺寸；
+6. 在主线程回调 RainbowOverlayHost.setScreenTouch；
+7. 转成悬浮窗内部坐标后交给 DissolveEffect.repel /
+   RainbowOverlayView 的 touchActive 状态。
+
+效果：
+- DissolveEffect.repel：44dp 半径（代码中 radius=44dp），靠近手指时给粒子
+  沿法线方向加速度；
+- 烟花粒子同样受 repelFromTouch 影响；
+- 手指只影响附近粒子，不改变其它粒子，也不触发任何系统点击。
+
+注意：InputEavesdropper 类仍存在，但在当前新架构里没有任何调用点；
+实际生效的全局触摸来源是 root getevent，不依赖宿主 InputEventReceiver。
+
+----------------------------------------------------------------------
+14. 网易云原歌词隐藏与旧接管路径
+----------------------------------------------------------------------
+
+只要 ownOverlay=true，NeteaseHook 会：
+1. 调用 NeteaseLyricSuppressor.install；
+2. 隐藏网易云 FloatLyricView.onDraw；
+3. 把 StatusLyricContainer 的 setLyricVisible(true) 改成 false；
+4. 跟踪 module.lyric.floatlyric / statuslyric 根 View，整棵树跳过 draw；
+5. 网易云内部状态机仍然运行，只是不绘制，所以换歌/暂停照常。
+
+如果用户关闭“自绘歌词悬浮窗”，ownOverlay=false，则走旧路径：
+- OverlayTracker 只把窗口类型 [2000,2999] 的 View 当作歌词；
+- DrawHook 动态 hook 具体 View 继承链上的 draw(Canvas)，并动态 hook
+  实际 Canvas 的 drawText*，覆盖硬件加速 RecordingCanvas；
+- PaintTinter 复制宿主 Paint 并挂渐变，只影响该次 drawText；
+- TextView 路径由 RainbowController 直接给 TextView Paint 挂渐变，
+  同时持续每帧重设，防止网易云下一帧改色盖掉；
+- LyricRenderer 把整帧先画到离屏，再合成扭曲和 DissolveEffect。
+
+旧路径是默认自绘方案的降级/兼容路径；非网易云 App 没有这套原歌词隐藏逻辑。
+
+----------------------------------------------------------------------
+15. 设置界面
+----------------------------------------------------------------------
+
+左侧竖排菜单 + 右侧纵向面板：
+- 总开关
+- 外观（配色/字体/位置开关）
+- 动效（流光、呼吸、扭曲）
+- 粒子（持续向上/唱完炸/旧的向四周 UI）
+- 位置（水平/垂直百分比）
+
+主要控件：
+- CheckBox：启用模块、自绘悬浮窗、桌面、状态栏、跟随系统字体、
+  粒子触摸、PNG 贴图、自定义颜色、持续粒子、唱完炸
+- Spinner：扭曲类型、炸开算法、粒子形状
+- SeekBar+EditText：每个数值项都有滑块和可编辑数字框，双向同步；
+  编辑框输入超出默认上限时滑块动态扩展并以红/蓝着色提示
+- 色值编辑 + 实时色块预览
+- 保存 / 恢复默认 / 悬浮窗权限跳转
+
+保存动作：
+1. 校验颜色；无效则提示并沿用默认彩虹；
+2. collect() 收集所有控件当前值；
+3. ConfigStore.save；
+4. LyricBus.sendConfigChanged（完整配置随广播发送）；
+5. 写 DiagLog 的模式/tmp 写入状态；
+6. Toast “已保存”。
+
+设置界面不预览真正的悬浮窗（refreshPreview 当前是空实现）。
+
+----------------------------------------------------------------------
+16. 支持的 App
+----------------------------------------------------------------------
+
+SupportedApps 与 AndroidManifest xposed_scope 的包名列表一致，包含：
+网易云音乐、QQ 音乐、酷狗/酷狗概念版、酷我、汽水音乐/抖音音乐、
+华为音乐、荣耀音乐、OPPO/小米/魅族等系统播放器、Poweramp、Spotify、
+苹果音乐、MusicFree、洛雪、APlayer、海贝等 31 个包名。
+
+说明：
+- 模块只保证这些 App 能被注入并尝试接 SuperLyric；
+- 只有网易云有专门的原歌词隐藏 Hook；
+- 其余 App 若自带桌面/状态栏歌词，需要用户/宿主关闭它，或用 SuperLyric
+  的歌词替换能力，否则可能出现原歌词和模块悬浮窗同时显示。
+
+----------------------------------------------------------------------
+17. 日志与排查
+----------------------------------------------------------------------
+
+XLog 输出三处：
+- logcat tag=RainbowLyric
+- XposedBridge.log（反射，不造成模块进程崩溃）
+- DiagLog 文件
+
+DiagLog 候选文件路径：
+- /data/local/tmp/rainbow_lyric_diag.txt
+- /sdcard/Documents/rainbow_lyric_diag.txt
+- /sdcard/Download/rainbow_lyric_diag.txt
+- /sdcard/rainbow_lyric_diag.txt
+
+文件上限 64KB，从头部覆盖。DiagLog.put 写 #key=value 供界面读取。
+
+CrashLogger：
+- 未捕获异常写 <externalFiles>/crash.log，上限 200KB。
+
+常用排查方式：
+- adb logcat -s RainbowLyric
+- cat /data/local/tmp/rainbow_lyric_prefs.xml
+- cat /data/local/tmp/rainbow_lyric_diag.txt
+- 看“sprite load path=... ok=...”“overlay add/update failed”
+  “SuperLyric service unavailable”等关键日志
+
+----------------------------------------------------------------------
+18. 构建与安装
+----------------------------------------------------------------------
+
+Windows 命令行：
+  cd /d D:\GITHUBCode\CaihongGeci\proj\RainbowStatusBarLyric
+  gradlew.bat :app:assembleRelease
+
+APK 输出：
+  app/build/outputs/apk/release/app-release.apk
+
+签名已写在 release signingConfig：
+  storeFile release.keystore
+  store/key password rainbow123456
+
+安装到 LSPosed：
+1. 安装 APK；
+2. LSPosed 勾选模块；
+3. 作用域勾选需要的音乐 App；
+4. 安装并启用 SuperLyric，必要时重启；
+5. 打开模块界面保存一次；
+6. 从音乐 App 播放歌曲，看悬浮窗是否出现。
+
+如果模块代码引用了 Xposed 类，必须确认只在被 Hook 的宿主类路径使用；
+模块自己的 Activity/Service/Application 进程没有 Xposed runtime。
+
+----------------------------------------------------------------------
+19. 当前已知限制/代码里尚未闭合的点
+----------------------------------------------------------------------
+
+这些是源码当前状态，不改代码不会自动消失：
+
+1. “向四周持续冒粒子”控件仍在设置 UI 中，但 Config.radialEnabled() 固定
+   返回 false，运行时永远不会真正启用该模式。
+
+2. PNG 贴图绘制分支没有单独的“不加色”分支，粒子 Paint 的颜色设置可能
+   给图片染色；保留图片原生颜色需要在绘制前用无色 Paint。
+
+3. desktop/status 两个开关只参与总启用判断，自绘悬浮窗本身不区分
+   “桌面歌词窗口”和“状态栏歌词窗口”，也没有按 status/desktop 分开显示。
+
+4. 非网易云 App 没有原歌词隐藏 Hook。
+
+5. Root 全局触摸依赖 su/getevent；无 root 时粒子触摸不会工作。
+
+6. config 默认写三份存储，某些 ROM 仍可能拒绝 /data/local/tmp 写入；
+   模块会继续用 SharedPreferences/rainbow.conf，但界面会提示
+   “公共副本写入失败”。
+
+7. 粒子上限硬编码 12000，这是 OOM 保护，不是可配置值。
+
+8. 悬浮窗是整屏或一条带状窗口，播放列表/别的歌词窗口同时出现时由系统
+   window type 的 z-order 决定覆盖关系。
+
+----------------------------------------------------------------------
+20. 给其他 AI/开发者的最短行为契约
+----------------------------------------------------------------------
+
+若想给模块新增能力，优先沿以下入口：
+
+- 新增配置项：Config + ConfigStore.ALL_KEYS/defaults + SettingsActivity +
+  strings.xml + activity_settings.xml 同步加。
+- 新增设置即时生效：保存后让 LyricBus 广播带上完整 extras。
+- 修改歌词渲染：RainbowOverlayView.onDraw / layoutText / preparePaint。
+- 新增粒子模式：在 RainbowOverlayView 加模式，并保证换句不清空旧粒子。
+- 新增原 App 隐藏：需要针对该 App 的具体歌词 View 写 NeteaseLyricSuppressor
+  式 Hook，而不是只改 SupportedApps。
+- 新增触摸方案：保留悬浮窗 NOT_TOUCHABLE，用系统级坐标反推。
+- 修改 SuperLyric 数据：SuperLyricBridge.LyricPacket 和 AIDL 数据类一起改。
+
+通用原则：
+- 模块自身进程代码不得直接引用 Xposed API；
+- 悬浮窗永远不拦截普通触摸；
+- 配置变更应走广播即时生效，也写入全部持久副本；
+- 粒子物理应在无歌词时继续跑完，不应硬清空造成“突然消失”。
+
+======================================================================
+EOF

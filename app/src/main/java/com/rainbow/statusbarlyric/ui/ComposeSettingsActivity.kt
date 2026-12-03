@@ -185,7 +185,7 @@ private object SectionState {
         // 总开关页：全部展开
         "模块", "支持的软件", "备份",
         // 关于页：全部展开
-        "作者", "简介", "作用域", "联系开发者", "重置", "致谢", "SuperLyric"
+        "作者", "简介", "作用域", "联系开发者", "重置", "致谢", "SuperLyric", "赞助"
     )
 
     fun isOpen(key: String?): Boolean {
@@ -1848,6 +1848,30 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
             )
         }
     }
+    }
+    SectionLabel("赞助")
+    CardBox {
+        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+            Text("如果星幕帮到了你，欢迎请我喝杯咖啡 ☕", color = TextMain, fontSize = 15.sp,
+                fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "爱发电：afdian.com/a/Maplekai",
+                color = Color(0xFFFF8FB1), fontSize = 14.sp,
+                modifier = Modifier.clickableNoRipple {
+                    try {
+                        val i = android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://afdian.com/a/Maplekai")
+                        )
+                        i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        ctx.startActivity(i)
+                    } catch (t: Throwable) {
+                        Toast.makeText(ctx, "无法打开浏览器", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            )
+        }
     }
     SectionLabel("致谢")
     CardBox {

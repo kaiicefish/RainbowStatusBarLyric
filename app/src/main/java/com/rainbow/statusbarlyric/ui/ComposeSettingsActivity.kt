@@ -182,6 +182,9 @@ private object SectionState {
 
     /** 关于页的分区默认展开，其余页面默认收起。 */
     private val openByDefault = setOf(
+        // 总开关页：全部展开
+        "模块", "支持的软件", "备份",
+        // 关于页：全部展开
         "作者", "简介", "作用域", "联系开发者", "重置", "致谢", "SuperLyric"
     )
 
@@ -1621,6 +1624,13 @@ private fun SnapshotStateMap<String, String>.intSwitch(key: String, onValue: Int
 private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) {
     var showResetConfirm by remember { mutableStateOf(false) }
     var restartArmed by remember { mutableStateOf(false) }
+    var resetArmed by remember { mutableStateOf(false) }
+    LaunchedEffect(resetArmed) {
+        if (resetArmed) {
+            kotlinx.coroutines.delay(3000)
+            resetArmed = false
+        }
+    }
     LaunchedEffect(restartArmed) {
         if (restartArmed) {
             kotlinx.coroutines.delay(3000)
@@ -1661,6 +1671,23 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
                 "歌词数据来自 SuperLyric，粒子、渐染、星座等效果均为本地渲染。",
                 color = TextSub, fontSize = 14.sp
             )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "GitHub：github.com/kaiicefish/RainbowStatusBarLyric",
+                color = Accent, fontSize = 14.sp,
+                modifier = Modifier.clickableNoRipple {
+                    try {
+                        val i = android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://github.com/kaiicefish/RainbowStatusBarLyric")
+                        )
+                        i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        ctx.startActivity(i)
+                    } catch (t: Throwable) {
+                        Toast.makeText(ctx, "无法打开浏览器", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            )
         }
     }
     SectionLabel("作用域")
@@ -1669,8 +1696,13 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
         animationSpec = tween(220, easing = EaseOut),
         label = "restartBg"
     )
-    Surface(
-        shape = RoundedCornerShape(24.dp),
+    AnimatedVisibility(
+        visible = SectionState.isOpen("作用域"),
+        enter = expandVertically(tween(220, easing = EaseOut)) + fadeIn(tween(160, easing = EaseOut)),
+        exit = shrinkVertically(tween(180, easing = EaseOut)) + fadeOut(tween(120))
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
         color = armedBg,
         shadowElevation = 0.dp,
         modifier = Modifier
@@ -1722,6 +1754,7 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
             }
         }
     }
+    }
     SectionLabel("联系开发者")
     CardBox {
         Box(
@@ -1769,21 +1802,52 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
         }
     }
     SectionLabel("重置")
-    CardBox {
+    val armedResetBg by animateColorAsState(
+        targetValue = if (resetArmed) Color(0x66E5484D) else CardBg,
+        animationSpec = tween(220, easing = EaseOut),
+        label = "resetBg"
+    )
+    AnimatedVisibility(
+        visible = SectionState.isOpen("重置"),
+        enter = expandVertically(tween(220, easing = EaseOut)) + fadeIn(tween(160, easing = EaseOut)),
+        exit = shrinkVertically(tween(180, easing = EaseOut)) + fadeOut(tween(120))
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+        color = armedResetBg,
+        shadowElevation = 0.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 2.dp)
+            .border(
+                1.dp,
+                if (resetArmed) Color(0x99FF8A8A) else Color(0x26FFFFFF),
+                RoundedCornerShape(24.dp)
+            )
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickableNoRipple { showResetConfirm = true }
+                .clickableNoRipple {
+                    if (resetArmed) {
+                        resetArmed = false;
+                        onReset();
+                        Toast.makeText(ctx, "已恢复默认设置", Toast.LENGTH_SHORT).show()
+                    } else {
+                        resetArmed = true
+                    }
+                }
                 .padding(vertical = 18.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
-                "恢复默认设置",
-                color = Color(0xFFE5484D),
+                if (resetArmed) "再点一次确认恢复默认" else "恢复默认设置",
+                color = if (resetArmed) Color(0xFFFFB3B3) else Color(0xFFE5484D),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium
             )
         }
+    }
     }
     SectionLabel("致谢")
     CardBox {

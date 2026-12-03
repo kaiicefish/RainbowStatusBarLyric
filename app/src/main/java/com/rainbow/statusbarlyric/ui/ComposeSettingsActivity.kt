@@ -206,24 +206,123 @@ private object SectionState {
 /** 统一动效曲线：强 ease-out，进入/按压反馈都更利落 */
 private val EaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
 
+
+/**
+ * 歌词随手机摆动（陀螺仪视差）：与 RainbowOverlayView 使用同一套算法与同一份配置。
+ * 低通滤波角速度 -> 按 tilt_amount 缩放 -> 按屏幕旋转/反向开关映射 -> 指数回中。
+ */
+@Composable
+private fun rememberGyroOffset(
+    enabled: Boolean,
+    amountPct: Float,
+    returnMs: Int,
+    invertX: Boolean,
+    invertY: Boolean
+): Offset {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    var offset by remember { androidx.compose.runtime.mutableStateOf(Offset.Zero) }
+    val rate = remember { floatArrayOf(0f, 0f, 0f) }   // 0:x 1:y 2:filtered?
+
+    androidx.compose.runtime.DisposableEffect(enabled) {
+        if (!enabled) {
+            onDispose { }
+        } else {
+            val sm = context.getSystemService(android.content.Context.SENSOR_SERVICE)
+                    as android.hardware.SensorManager
+            val gyro = sm.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE)
+            val listener = object : android.hardware.SensorEventListener {
+                override fun onSensorChanged(event: android.hardware.SensorEvent) {
+                    // 低通滤波，抑制瞬时抖动
+                    rate[0] += (event.values[0] - rate[0]) * 0.18f
+                    rate[1] += (event.values[1] - rate[1]) * 0.18f
+                }
+                override fun onAccuracyChanged(sensor: android.hardware.Sensor?, accuracy: Int) {}
+            }
+            if (gyro != null) {
+                sm.registerListener(listener, gyro, android.hardware.SensorManager.SENSOR_DELAY_GAME)
+            }
+            onDispose { sm.unregisterListener(listener) }
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(enabled, amountPct, returnMs, invertX, invertY) {
+        if (!enabled) {
+            offset = Offset.Zero
+            return@LaunchedEffect
+        }
+        var last = 0L
+        while (true) {
+            withFrameNanos { now ->
+                if (last == 0L) {
+                    last = now
+                } else {
+                    val dt = ((now - last) / 1_000_000_000f).coerceIn(0.0001f, 0.05f)
+                    last = now
+                    val amount = (amountPct / 100f).coerceIn(0f, 3f)
+                    val gain = 46f * density * amount
+                    val bx = rate[1] * gain * dt
+                    val by = -rate[0] * gain * dt
+                    val rotation = context.display?.rotation ?: android.view.Surface.ROTATION_0
+                    var dx: Float
+                    var dy: Float
+                    when (rotation) {
+                        android.view.Surface.ROTATION_90 -> { dx = -by; dy = bx }
+                        android.view.Surface.ROTATION_180 -> { dx = -bx; dy = by }
+                        android.view.Surface.ROTATION_270 -> { dx = by; dy = -bx }
+                        else -> { dx = bx; dy = by }
+                    }
+                    if (invertX) dx = -dx
+                    if (invertY) dy = -dy
+                    var nx = (offset.x + dx * 0.72f)
+                    var ny = (offset.y + dy * 0.72f)
+                    val tau = (returnMs / 1000f).coerceAtLeast(0.08f)
+                    val decay = kotlin.math.exp(-dt / tau)
+                    nx *= decay
+                    ny *= decay
+                    val maxX = 26f * density * amount
+                    val maxY = 18f * density * amount
+                    nx = nx.coerceIn(-maxX, maxX)
+                    ny = ny.coerceIn(-maxY, maxY)
+                    offset = Offset(nx, ny)
+                }
+            }
+        }
+    }
+    return offset
+}
+
 /** 星空背景：星点闪烁 + 偶尔划过的流星 */
 @Composable
 private fun StarfieldBackground(
     modifier: Modifier = Modifier,
     touchPos: Offset?,
-    touchUntil: Long
+    touchUntil: Long,
+    tiltEnabled: Boolean = false,
+    tiltAmountPct: Float = 100f,
+    tiltReturnMs: Int = 450,
+    tiltInvertX: Boolean = false,
+    tiltInvertY: Boolean = false
 ) {
     var time by remember { mutableFloatStateOf(0f) }
+    val gyro = rememberGyroOffset(tiltEnabled, tiltAmountPct, tiltReturnMs, tiltInvertX, tiltInvertY)
     val stars = remember {
         val rnd = java.util.Random(20261202L)
-        List(420) {
+        List(900) {
+            val tinted = rnd.nextFloat() < 0.22f      // 约 22% 的星星带颜色
+            val tint = if (tinted) {
+                Color.hsv(rnd.nextFloat() * 360f, 0.45f + rnd.nextFloat() * 0.45f, 1f)
+            } else {
+                Color.White
+            }
             StarDot(
                 x = rnd.nextFloat(),
                 y = rnd.nextFloat(),
-                radius = 0.6f + rnd.nextFloat() * 1.8f,
-                baseAlpha = 0.35f + rnd.nextFloat() * 0.55f,
+                radius = if (tinted) 0.8f + rnd.nextFloat() * 2.2f else 0.5f + rnd.nextFloat() * 1.7f,
+                baseAlpha = if (tinted) 0.5f + rnd.nextFloat() * 0.5f else 0.28f + rnd.nextFloat() * 0.5f,
                 twinkleSpeed = 0.6f + rnd.nextFloat() * 1.8f,
-                phase = rnd.nextFloat() * 6.283f
+                phase = rnd.nextFloat() * 6.283f,
+                tint = tint
             )
         }
     }
@@ -256,7 +355,8 @@ private fun StarfieldBackground(
         stars.forEachIndexed { i, s ->
             val tw = 0.55f + 0.45f * kotlin.math.sin(time * s.twinkleSpeed + s.phase)
             var alpha = (s.baseAlpha * tw).coerceIn(0.05f, 1f)
-            var c = Offset(s.x * size.width, s.y * size.height)
+            val depth = (s.radius / 3.0f).coerceIn(0.2f, 1.2f)
+            var c = Offset(s.x * size.width + gyro.x * depth, s.y * size.height + gyro.y * depth)
             if (touchPos != null && touchStrength > 0.01f) {
                 val dx = c.x - touchPos.x
                 val dy = c.y - touchPos.y
@@ -269,7 +369,7 @@ private fun StarfieldBackground(
                 }
             }
             drawCircle(
-                color = Color.White.copy(alpha = alpha),
+                color = s.tint.copy(alpha = alpha),
                 radius = s.radius,
                 center = c
             )
@@ -277,41 +377,59 @@ private fun StarfieldBackground(
                 val glow = alpha * 0.35f
                 val len = s.radius * 7f
                 drawLine(
-                    color = Color.White.copy(alpha = glow),
+                    color = s.tint.copy(alpha = glow),
                     start = Offset(c.x - len, c.y),
                     end = Offset(c.x + len, c.y),
                     strokeWidth = 1f
                 )
                 drawLine(
-                    color = Color.White.copy(alpha = glow),
+                    color = s.tint.copy(alpha = glow),
                     start = Offset(c.x, c.y - len),
                     end = Offset(c.x, c.y + len),
                     strokeWidth = 1f
                 )
             }
         }
-        // 流星：每 6~9 秒一颗
-        val cycle = 2.6f
-        val idx = kotlin.math.floor(time / cycle)
-        val local = time - idx * cycle
-        val seed = kotlin.math.sin(idx * 12.9898f) * 43758.5453f
-        val r1 = (seed - kotlin.math.floor(seed))
-        val seed2 = kotlin.math.sin(idx * 78.233f) * 12345.6789f
-        val r2 = (seed2 - kotlin.math.floor(seed2))
-        val dur1 = 1.0f + r1 * 0.9f
-        if (local < dur1) {
-            val progress = (local / dur1).coerceIn(0f, 1f)
-            val startX = size.width * (-0.25f + r1 * 0.35f)
-            val startY = size.height * (-0.20f + r2 * 0.70f)
-            val dx = size.width * 1.55f
-            val dy = size.height * (0.45f + r2 * 0.55f)
+        // 流星雨：数量、颜色、速度、大小、拖尾长短与粗细各不相同
+        val meteorCount = 6
+        for (m in 0 until meteorCount) {
+            val s1 = kotlin.math.sin((m + 1) * 12.9898f) * 43758.5453f
+            val ra = s1 - kotlin.math.floor(s1)
+            val s2 = kotlin.math.sin((m + 1) * 78.233f) * 12345.6789f
+            val rb = s2 - kotlin.math.floor(s2)
+            val s3 = kotlin.math.sin((m + 1) * 45.164f) * 9876.5432f
+            val rc = s3 - kotlin.math.floor(s3)
+            val s4 = kotlin.math.sin((m + 1) * 22.179f) * 5432.1098f
+            val rd = s4 - kotlin.math.floor(s4)
+            val s5 = kotlin.math.sin((m + 1) * 91.733f) * 7654.3219f
+            val re = s5 - kotlin.math.floor(s5)
+
+            val slow = re < 0.18f                     // 约 18% 是极慢流星
+            val big = rd > 0.88f                      // 约 12% 是超大火流星
+            val cycle = 4.0f + ra * 6.0f + (if (slow) 6.5f else 0f)
+            val local = (time + rb * cycle) % cycle
+            val dur = (0.85f + rc * 1.15f) * (if (slow) 3.2f else 1f)
+            if (local > dur) continue
+
+            val progress = (local / dur).coerceIn(0f, 1f)
+            val startX = size.width * (-0.32f + ra * 0.55f) + gyro.x * 1.1f
+            val startY = size.height * (-0.18f + rb * 0.85f) + gyro.y * 1.1f
+            val dx = size.width * (1.15f + rc * 0.75f)
+            val dy = size.height * (0.28f + rd * 0.72f)
             val headX = startX + dx * progress
             val headY = startY + dy * progress
-            val tailFactor = 0.10f + r1 * 0.28f
+
+            val tailFactor = (0.05f + re * 0.34f) * (if (big) 1.7f else 1f)
             val tailX = headX - dx * tailFactor
             val tailY = headY - dy * tailFactor
-            val alpha = (1f - progress) * 0.9f
-            val meteorColor = Color.hsv(r2 * 360f, 0.55f, 1f)
+
+            val alpha = (1f - progress) * (0.55f + rd * 0.45f)
+            val hue = (m * 43f + ra * 90f) % 360f
+            val sat = 0.35f + rb * 0.55f
+            val meteorColor = Color.hsv(hue, sat, 1f)
+            val strokeW = (1.0f + rc * 3.0f) * (if (big) 2.4f else 1f)
+            val headR = (1.0f + rd * 2.8f) * (if (big) 2.8f else 1f)
+
             drawLine(
                 brush = Brush.linearGradient(
                     listOf(Color.Transparent, meteorColor.copy(alpha = alpha)),
@@ -320,50 +438,20 @@ private fun StarfieldBackground(
                 ),
                 start = Offset(tailX, tailY),
                 end = Offset(headX, headY),
-                strokeWidth = 2.2f
+                strokeWidth = strokeW
             )
             drawCircle(
                 color = meteorColor.copy(alpha = alpha),
-                radius = 1.8f,
+                radius = headR,
                 center = Offset(headX, headY)
-            )
-        }
-        // 第二颗流星，错开半个周期
-        val local2 = (local + cycle * 0.5f) % cycle
-        val seed3 = kotlin.math.sin((idx + 0.5f) * 31.7f) * 24634.6345f
-        val r3 = (seed3 - kotlin.math.floor(seed3))
-        val seed4 = kotlin.math.sin((idx + 0.5f) * 17.3f) * 12345.6789f
-        val r4 = (seed4 - kotlin.math.floor(seed4))
-        val dur2 = 1.0f + r3 * 0.9f
-        if (local2 < dur2) {
-            val progress = (local2 / dur2).coerceIn(0f, 1f)
-            val startX = size.width * (-0.25f + r3 * 0.35f)
-            val startY = size.height * (-0.20f + r4 * 0.70f)
-            val dx = size.width * 1.55f
-            val dy = size.height * (0.45f + r4 * 0.55f)
-            val headX = startX + dx * progress
-            val headY = startY + dy * progress
-            val tailFactor = 0.10f + r3 * 0.28f
-            val tailX = headX - dx * tailFactor
-            val tailY = headY - dy * tailFactor
-            val alpha = (1f - progress) * 0.8f
-            val meteorColor = Color.hsv(r4 * 360f, 0.55f, 1f)
-            drawLine(
-                brush = Brush.linearGradient(
-                    listOf(Color.Transparent, meteorColor.copy(alpha = alpha)),
-                    start = Offset(tailX, tailY),
-                    end = Offset(headX, headY)
-                ),
-                start = Offset(tailX, tailY),
-                end = Offset(headX, headY),
-                strokeWidth = 2f
             )
             drawCircle(
-                color = meteorColor.copy(alpha = alpha),
-                radius = 1.6f,
+                color = meteorColor.copy(alpha = alpha * 0.28f),
+                radius = headR * 2.4f,
                 center = Offset(headX, headY)
             )
         }
+
     }
 }
 
@@ -373,7 +461,8 @@ private data class StarDot(
     val radius: Float,
     val baseAlpha: Float,
     val twinkleSpeed: Float,
-    val phase: Float
+    val phase: Float,
+    val tint: Color = Color.White
 )
 
 
@@ -554,7 +643,12 @@ private fun SettingsScreen(
         StarfieldBackground(
             modifier = Modifier.fillMaxSize(),
             touchPos = bgTouch,
-            touchUntil = bgTouchUntil
+            touchUntil = bgTouchUntil,
+            tiltEnabled = values[Config.KEY_TILT_LYRIC] == "true",
+            tiltAmountPct = (values[Config.KEY_TILT_AMOUNT]?.toFloatOrNull() ?: 100f),
+            tiltReturnMs = (values[Config.KEY_TILT_RETURN]?.toIntOrNull() ?: 450),
+            tiltInvertX = values[Config.KEY_TILT_INVERT_X] == "true",
+            tiltInvertY = values[Config.KEY_TILT_INVERT_Y] == "true"
         )
         Column(
             Modifier.fillMaxSize().hazeSource(hazeState)

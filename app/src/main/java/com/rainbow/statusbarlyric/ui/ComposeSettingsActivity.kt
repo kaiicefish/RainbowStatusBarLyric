@@ -194,6 +194,10 @@ private object SectionState {
         return openByDefault.contains(key)
     }
 
+    fun reset() {
+        openMap.clear()
+    }
+
     fun toggle(key: String) {
         openMap[key] = !isOpen(key)
     }
@@ -461,6 +465,7 @@ class ComposeSettingsActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
+        SectionState.reset()
         val initial = HashMap(ConfigStore.defaults())
         try {
             initial.putAll(ConfigStore.load(this))
@@ -731,9 +736,8 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun CardBox(content: @Composable ColumnScope.() -> Unit) {
-    val key = SectionState.pending
-    val open = SectionState.isOpen(key)
+private fun CardBox(sectionKey: String, content: @Composable ColumnScope.() -> Unit) {
+    val open = SectionState.isOpen(sectionKey)
     AnimatedVisibility(
         visible = open,
         enter = expandVertically(tween(220, easing = EaseOut)) +
@@ -1639,7 +1643,7 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     SectionLabel("作者")
-    CardBox {
+    CardBox("作者") {
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -1660,7 +1664,7 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
         }
     }
     SectionLabel("简介")
-    CardBox {
+    CardBox("简介") {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Text(
                 "基于 Xposed 的状态栏/桌面歌词模块，在 SystemUI 中绘制歌词与粒子特效。",
@@ -1756,7 +1760,7 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
     }
     }
     SectionLabel("联系开发者")
-    CardBox {
+    CardBox("联系开发者") {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1850,7 +1854,7 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
     }
     }
     SectionLabel("赞助")
-    CardBox {
+    CardBox("赞助") {
         Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
             Text("如果你喜欢星幕的话，欢迎请我喝杯咖啡 ☕", color = TextMain, fontSize = 15.sp,
                 fontWeight = FontWeight.Medium)
@@ -1874,7 +1878,7 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
         }
     }
     SectionLabel("致谢")
-    CardBox {
+    CardBox("致谢") {
         Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
             Text("SuperLyric · 歌词获取方案", color = TextMain, fontSize = 15.sp,
                 fontWeight = FontWeight.Medium)
@@ -1899,7 +1903,7 @@ private fun PageAbout(v: SnapshotStateMap<String, String>, onReset: () -> Unit) 
         }
     }
     SectionLabel("SuperLyric")
-    CardBox {
+    CardBox("SuperLyric") {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Box(
                 modifier = Modifier
@@ -1999,12 +2003,12 @@ private fun PageMain(v: SnapshotStateMap<String, String>) {
         }
     }
     SectionLabel("模块")
-    CardBox {
+    CardBox("模块") {
         SwitchRow("启用模块", v.b(Config.KEY_ENABLED), v.setBool(Config.KEY_ENABLED), first = true)
 
     }
     SectionLabel("支持的软件")
-    CardBox {
+    CardBox("支持的软件") {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Text(
                 "已测试：网易云音乐、QQ 音乐、酷狗音乐\n" +
@@ -2016,7 +2020,7 @@ private fun PageMain(v: SnapshotStateMap<String, String>) {
         }
     }
     SectionLabel("备份")
-    CardBox {
+    CardBox("备份") {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2048,19 +2052,19 @@ private fun PageMain(v: SnapshotStateMap<String, String>) {
 @Composable
 private fun PageAppearance(v: SnapshotStateMap<String, String>) {
     SectionLabel("颜色")
-    CardBox {
+    CardBox("颜色") {
         ColorsCard(v, first = true)
         TextRow("自定义输入", v.t(Config.KEY_COLORS), { v[Config.KEY_COLORS] = it })
     }
     SectionLabel("字体")
-    CardBox {
+    CardBox("字体") {
         SliderRow("字号", v.n(Config.KEY_FONT_SIZE, 22), 8, 48, " sp",
             v.setInt(Config.KEY_FONT_SIZE), first = true)
         SwitchRow("跟随系统字体", v.b(Config.KEY_FOLLOW_SYSTEM_FONT),
             v.setBool(Config.KEY_FOLLOW_SYSTEM_FONT))
     }
     SectionLabel("翻译字幕")
-    CardBox {
+    CardBox("翻译字幕") {
         SliderRow("翻译字号", v.n(Config.KEY_TRANS_SIZE, 62), 30, 150, " %",
             v.setInt(Config.KEY_TRANS_SIZE), first = true)
         SliderRow("相对主歌词水平偏移", v.n(Config.KEY_TRANS_OFS_X, 0), -300, 300, " dp",
@@ -2069,7 +2073,7 @@ private fun PageAppearance(v: SnapshotStateMap<String, String>) {
             v.setInt(Config.KEY_TRANS_OFS_Y))
     }
     SectionLabel("副歌词")
-    CardBox {
+    CardBox("副歌词") {
         SwitchRow("副歌词（上下句）", v.b(Config.KEY_SUB_LYRIC),
             v.setBool(Config.KEY_SUB_LYRIC), first = true)
         SliderRow("上下句间距", v.n(Config.KEY_SUB_LYRIC_GAP, 5), 0, 40, " dp",
@@ -2080,7 +2084,7 @@ private fun PageAppearance(v: SnapshotStateMap<String, String>) {
             v.setInt(Config.KEY_SUB_TRANS_GAP))
     }
     SectionLabel("显示")
-    CardBox {
+    CardBox("显示") {
         SwitchRow("凝光取色", v.b(Config.KEY_ALBUM_THEME), { on ->
             v[Config.KEY_ALBUM_THEME] = on.toString()
             v[Config.KEY_ALBUM_MODE] = "1"
@@ -2090,7 +2094,7 @@ private fun PageAppearance(v: SnapshotStateMap<String, String>) {
         SwitchRow("隐藏原版歌词", v.b(Config.KEY_HIDE_ORIGINAL), v.setBool(Config.KEY_HIDE_ORIGINAL))
     }
     SectionLabel("刷新率")
-    CardBox {
+    CardBox("刷新率") {
         SwitchRow("高刷新率", v.b(Config.KEY_FRAME_RATE_ENABLED),
             v.setBool(Config.KEY_FRAME_RATE_ENABLED), first = true)
         OptionsRow(
@@ -2100,7 +2104,7 @@ private fun PageAppearance(v: SnapshotStateMap<String, String>) {
         )
     }
     SectionLabel("陀螺仪")
-    CardBox {
+    CardBox("陀螺仪") {
         SwitchRow("歌词随手机摆动", v.b(Config.KEY_TILT_LYRIC),
             v.setBool(Config.KEY_TILT_LYRIC), first = true)
         SliderRow("摆动幅度", v.n(Config.KEY_TILT_AMOUNT, 100), 0, 300, "%",
@@ -2117,7 +2121,7 @@ private fun PageAppearance(v: SnapshotStateMap<String, String>) {
 @Composable
 private fun PageEffects(v: SnapshotStateMap<String, String>) {
     SectionLabel("流光")
-    CardBox {
+    CardBox("流光") {
         SliderRow("流动速度", v.n(Config.KEY_FLOW_SPEED, 60), 0, 300, "",
             v.setInt(Config.KEY_FLOW_SPEED), first = true)
         SliderRow("呼吸幅度", v.n(Config.KEY_BREATH_RANGE, 30), 0, 100, "%",
@@ -2126,7 +2130,7 @@ private fun PageEffects(v: SnapshotStateMap<String, String>) {
             v.setInt(Config.KEY_BREATH_PERIOD))
     }
     SectionLabel("扭曲")
-    CardBox {
+    CardBox("扭曲") {
         SwitchRow("扭曲效果", v.intSwitch(Config.KEY_WARP_EFFECT, 1),
             v.setIntSwitch(Config.KEY_WARP_EFFECT, 1), first = true)
         SliderRow("振幅", v.n(Config.KEY_WARP_AMP, 20), 0, 100, "",
@@ -2196,7 +2200,7 @@ private fun ConstellationDialog(
 private fun PageParticles(v: SnapshotStateMap<String, String>) {
     var showConst by remember { mutableStateOf(false) }
     SectionLabel("粒子开关")
-    CardBox {
+    CardBox("粒子开关") {
         SwitchRow("随进度炸开粒子", v.b(Config.KEY_BURST),
             v.setBool(Config.KEY_BURST), first = true)
         SwitchRow("每整句一炸", v.intSwitch(Config.KEY_BURST_SYNC, 1),
@@ -2215,7 +2219,7 @@ private fun PageParticles(v: SnapshotStateMap<String, String>) {
 
     }
     SectionLabel("拖尾")
-    CardBox {
+    CardBox("拖尾") {
         SliderRow("拖尾长度", v.n(Config.KEY_TRAIL_LENGTH, 200), 0, 200, "",
             v.setInt(Config.KEY_TRAIL_LENGTH), first = true)
         SliderRow("存在时间", v.n(Config.KEY_TRAIL_DURATION, 800), 0, 800, " ms",
@@ -2224,7 +2228,7 @@ private fun PageParticles(v: SnapshotStateMap<String, String>) {
             v.setInt(Config.KEY_TRAIL_OPACITY))
     }
     SectionLabel("炸开算法")
-    CardBox {
+    CardBox("炸开算法") {
         MultiOptionsRow(
             "炸开算法",
             v.t(Config.KEY_COMBO_LIST).ifEmpty { v.n(Config.KEY_BURST_ALGORITHM, 0).toString() },
@@ -2250,7 +2254,7 @@ private fun PageParticles(v: SnapshotStateMap<String, String>) {
             v.setInt(Config.KEY_MAX_PARTICLES))
     }
     SectionLabel("形状")
-    CardBox {
+    CardBox("形状") {
         OptionsRow(
             "粒子形状", v.n(Config.KEY_PARTICLE_SHAPE, 0),
             listOf(0 to "圆", 1 to "星", 2 to "三角", 3 to "樱花", 4 to "细线",
@@ -2263,14 +2267,14 @@ private fun PageParticles(v: SnapshotStateMap<String, String>) {
 @Composable
 private fun PagePosition(v: SnapshotStateMap<String, String>) {
     SectionLabel("歌词位置")
-    CardBox {
+    CardBox("歌词位置") {
         SliderRow("水平", v.n(Config.KEY_OVERLAY_X, 50), 0, 100, "%",
             v.setInt(Config.KEY_OVERLAY_X), first = true)
         SliderRow("垂直", v.n(Config.KEY_OVERLAY_Y, 50), 0, 100, "%",
             v.setInt(Config.KEY_OVERLAY_Y))
     }
     SectionLabel("粒子位置")
-    CardBox {
+    CardBox("粒子位置") {
         SwitchRow("粒子与歌词分离", v.b(Config.KEY_PARTICLE_SEPARATE),
             v.setBool(Config.KEY_PARTICLE_SEPARATE), first = true)
         SliderRow("粒子水平", v.n(Config.KEY_PARTICLE_PX, 50), 0, 100, "%",
@@ -2281,7 +2285,7 @@ private fun PagePosition(v: SnapshotStateMap<String, String>) {
             v.setInt(Config.KEY_PARTICLE_CORES))
     }
     SectionLabel("风")
-    CardBox {
+    CardBox("风") {
         SwitchRow("风力", v.b(Config.KEY_WIND), v.setBool(Config.KEY_WIND), first = true)
         SliderRow("风速", v.n(Config.KEY_WIND_SPEED, 30), 0, 100, "",
             v.setInt(Config.KEY_WIND_SPEED))
